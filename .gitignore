@@ -39,3 +39,9 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+.env
+curl/login.json
+# segredos: nunca vao para o GitHub
+.env
+curl/login.json
