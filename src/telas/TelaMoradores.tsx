@@ -7,6 +7,7 @@ import { listarMoradores, Morador } from '../api/listarMoradores';
 import { Sessao } from '../api/login';
 import { nomeDaUnidade, Unidade } from '../api/unidade';
 import { Botao } from '../componentes/Botao';
+import { Campo } from '../componentes/Campo';
 import { ConfirmarInativacao } from '../componentes/ConfirmarInativacao';
 import { FormularioMorador } from '../componentes/FormularioMorador';
 import { mensagemDe } from '../servicos/http';
@@ -24,6 +25,13 @@ export function TelaMoradores({ sessao, unidade }: TelaMoradoresProps) {
   const [cadastrando, setCadastrando] = useState(false);
   const [editando, setEditando] = useState<Morador | null>(null);
   const [inativando, setInativando] = useState<Morador | null>(null);
+  const [busca, setBusca] = useState('');
+
+  // Filtra pelo nome sem chamar a API de novo: so passa pela lista que jÃ¡
+  // esta em memoria.
+  const moradoresFiltrados = moradores.filter((morador) =>
+    morador.nome.toLowerCase().includes(busca.trim().toLowerCase()),
+  );
 
   async function carregar() {
     setCarregando(true);
@@ -71,9 +79,18 @@ export function TelaMoradores({ sessao, unidade }: TelaMoradoresProps) {
         rotulo="+ Cadastrar novo morador na unidade"
         aoTocar={() => setCadastrando(true)}
       />
+
       {erro ? <Text style={styles.erro}>{erro}</Text> : null}
+
+      <Campo
+        rotulo="Buscar por nome"
+        value={busca}
+        onChangeText={setBusca}
+        placeholder="Digite o nome do morador"
+      />
+
       <FlatList
-        data={moradores}
+        data={moradoresFiltrados}
         keyExtractor={(morador) => morador.id}
         refreshing={carregando}
         onRefresh={carregar}
@@ -104,11 +121,14 @@ export function TelaMoradores({ sessao, unidade }: TelaMoradoresProps) {
         ListEmptyComponent={
           carregando ? null : (
             <Text style={styles.vazio}>
-              Nenhum outro morador ativo em {nomeDaUnidade(unidade)}.
+              {busca
+                ? `Nenhum morador encontrado para "${busca}".`
+                : `Nenhum outro morador ativo em ${nomeDaUnidade(unidade)}.`}
             </Text>
           )
         }
       />
+
       {cadastrando && (
         <FormularioMorador
           titulo="Novo morador"
@@ -118,6 +138,7 @@ export function TelaMoradores({ sessao, unidade }: TelaMoradoresProps) {
           aoCancelar={() => setCadastrando(false)}
         />
       )}
+
       {editando && (
         <FormularioMorador
           titulo="Editar morador"
@@ -128,6 +149,7 @@ export function TelaMoradores({ sessao, unidade }: TelaMoradoresProps) {
           aoCancelar={() => setEditando(null)}
         />
       )}
+
       {inativando && (
         <ConfirmarInativacao
           nome={inativando.nome}
