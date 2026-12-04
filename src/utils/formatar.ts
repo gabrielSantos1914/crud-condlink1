@@ -12,6 +12,23 @@ export function formatarCpf(cpf?: string): string {
   return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`;
 }
 
+// Igual a formatarCpf, mas formata PARCIALMENTE: serve para o onChangeText do
+// formulÃ¡rio, onde o CPF ainda estÃ¡ sendo digitado e pode ter menos de 11
+// dÃ­gitos. Sempre corta em 11: o usuÃ¡rio nÃ£o consegue digitar o 12Âº.
+export function mascararCpf(texto: string): string {
+  const d = somenteDigitos(texto).slice(0, 11);
+  if (d.length <= 3) {
+    return d;
+  }
+  if (d.length <= 6) {
+    return `${d.slice(0, 3)}.${d.slice(3)}`;
+  }
+  if (d.length <= 9) {
+    return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6)}`;
+  }
+  return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`;
+}
+
 // "33334444" vira "3333-4444"; com DDD, "(16) 3333-4444".
 export function formatarTelefone(ddd?: string, numero?: string): string {
   const n = somenteDigitos(numero);

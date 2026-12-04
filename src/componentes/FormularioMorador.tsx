@@ -3,7 +3,7 @@ import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { DadosMorador } from '../api/cadastrarMorador';
 import { nomeDaUnidade, Unidade } from '../api/unidade';
 import { mensagemDe } from '../servicos/http';
-import { somenteDigitos } from '../utils/formatar';
+import { mascararCpf, somenteDigitos } from '../utils/formatar';
 import { Botao } from './Botao';
 import { Campo } from './Campo';
 
@@ -56,9 +56,11 @@ export function FormularioMorador(props: FormularioMoradorProps) {
         <Campo
           rotulo="CPF"
           value={dados.cpf}
-          onChangeText={(v) => alterar('cpf', v)}
+          // mascararCpf poe os pontos e o traco sozinhos a cada digito novo.
+          onChangeText={(v) => alterar('cpf', mascararCpf(v))}
           keyboardType="number-pad"
           placeholder="000.000.000-00"
+          maxLength={14}
         />
         <Campo
           rotulo="E-mail"
