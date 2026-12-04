@@ -16,8 +16,20 @@ interface RespostaLista {
   meta: { total: number };
 }
 
+// Campos que sÃ³ aparecem no detalhe (GET por id), nÃ£o na lista.
+// Os nomes exatos nÃ£o vÃªm documentados no roteiro: confira com o curl do
+// passo 19 (GET .../residente/$ID) e ajuste aqui se a API usar outro nome.
+export interface MoradorDetalhado extends Morador {
+  bloco?: string | null;
+  apartamento?: string | null;
+  username?: string | null;
+  criado_em?: string | null;
+  data_cadastro?: string | null;
+  created_at?: string | null;
+}
+
 interface RespostaDetalhe {
-  data: Morador;
+  data: MoradorDetalhado;
 }
 
 // A API devolve os moradores da unidade de quem fez login, menos ele mesmo.
@@ -30,7 +42,7 @@ export async function listarMoradores(sessao: Sessao): Promise<Morador[]> {
   return Promise.all(resposta.data.map((morador) => buscarMorador(sessao, morador.id)));
 }
 
-export async function buscarMorador(sessao: Sessao, id: string): Promise<Morador> {
+export async function buscarMorador(sessao: Sessao, id: string): Promise<MoradorDetalhado> {
   const resposta = await requisicao<RespostaDetalhe>(`${ROTAS.residentes}${id}`, {
     token: sessao.token,
   });

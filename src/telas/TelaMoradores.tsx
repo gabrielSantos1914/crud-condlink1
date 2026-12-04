@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { cadastrarMorador, DadosMorador, MORADOR_VAZIO } from '../api/cadastrarMorador';
 import { editarMorador } from '../api/editarMorador';
 import { inativarMorador } from '../api/inativarMorador';
@@ -9,6 +9,7 @@ import { nomeDaUnidade, Unidade } from '../api/unidade';
 import { Botao } from '../componentes/Botao';
 import { Campo } from '../componentes/Campo';
 import { ConfirmarInativacao } from '../componentes/ConfirmarInativacao';
+import { DetalheMorador } from '../componentes/DetalheMorador';
 import { FormularioMorador } from '../componentes/FormularioMorador';
 import { mensagemDe } from '../servicos/http';
 import { formatarCpf, formatarTelefone } from '../utils/formatar';
@@ -25,6 +26,7 @@ export function TelaMoradores({ sessao, unidade }: TelaMoradoresProps) {
   const [cadastrando, setCadastrando] = useState(false);
   const [editando, setEditando] = useState<Morador | null>(null);
   const [inativando, setInativando] = useState<Morador | null>(null);
+  const [detalheId, setDetalheId] = useState<string | null>(null);
   const [busca, setBusca] = useState('');
 
   // Filtra pelo nome sem chamar a API de novo: so passa pela lista que jÃ¡
@@ -97,7 +99,9 @@ export function TelaMoradores({ sessao, unidade }: TelaMoradoresProps) {
         contentContainerStyle={styles.lista}
         renderItem={({ item }) => (
           <View style={styles.cartao}>
-            <Text style={styles.nome}>{item.nome}</Text>
+            <Pressable onPress={() => setDetalheId(item.id)}>
+              <Text style={styles.nome}>{item.nome}</Text>
+            </Pressable>
             <Text style={styles.detalhe}>CPF: {formatarCpf(item.cpf ?? '') || '-'}</Text>
             <Text style={styles.detalhe}>Telefone: {telefoneDe(item) || '-'}</Text>
             <View style={styles.acoes}>
@@ -155,6 +159,14 @@ export function TelaMoradores({ sessao, unidade }: TelaMoradoresProps) {
           nome={inativando.nome}
           aoConfirmar={confirmarInativacao}
           aoCancelar={() => setInativando(null)}
+        />
+      )}
+
+      {detalheId && (
+        <DetalheMorador
+          sessao={sessao}
+          id={detalheId}
+          aoFechar={() => setDetalheId(null)}
         />
       )}
     </View>
